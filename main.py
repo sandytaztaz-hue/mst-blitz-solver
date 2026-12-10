@@ -4,7 +4,11 @@ Reads one graph from /input/<id>.in (the only file in /input) and writes
 the exact total weight of its minimum spanning tree to /output/<id>.out,
 or -1 when the graph is not connected. Standard input is closed and
 standard output is not read, so this program writes the file and prints
-nothing.
+nothing. The harness hands the two directories over as
+MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR, which are /input and /output
+inside its container and host staging directories under its local
+process driver, so the program reads those variables and falls back to
+the literal paths when they are unset.
 
 Method: Kruskal's algorithm with an iterative union-find (path halving,
 union by size). The whole input is parsed at once with the C-level
@@ -94,8 +98,10 @@ def _solve_sorted(n, ws, us, vs):
 
 
 def main():
-    in_name = os.listdir("/input")[0]
-    with open("/input/" + in_name, "rb") as f:
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    in_name = os.listdir(in_dir)[0]
+    with open(in_dir + "/" + in_name, "rb") as f:
         data = f.read()
     nums = list(map(int, data.split()))
     n = nums[0]
@@ -112,8 +118,8 @@ def main():
             ans = _solve_sorted(n, ws, us, vs)
     out_name = in_name[:-3] + ".out" if in_name.endswith(".in") \
         else in_name + ".out"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/" + out_name, "w") as f:
+    os.makedirs(out_dir, exist_ok=True)
+    with open(out_dir + "/" + out_name, "w") as f:
         f.write(str(ans))
         f.write("\n")
 

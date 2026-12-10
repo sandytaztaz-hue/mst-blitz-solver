@@ -19,7 +19,9 @@ python3 main.py
 
 The program reads the single case file in `/input/<id>.in` and writes
 one integer to `/output/<id>.out`. Standard input and output are not
-used.
+used. The two directories come from `MAKEFUN_INPUT_DIR` /
+`MAKEFUN_OUTPUT_DIR` when the harness sets them (they are `/input` and
+`/output` inside its container), falling back to those literal paths.
 
 ## How it works
 
